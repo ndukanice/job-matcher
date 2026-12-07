@@ -1,0 +1,73 @@
+import { generateText, Output } from "ai";
+import { google } from "@ai-sdk/google";
+import { z } from "zod";
+
+// The exact JSON shape we want back from the model
+const matchSchema = z.object({
+  score: z.number().min(0).max(100).describe("Overall match score, 0-100"),
+  summary: z.string().describe("2-3 sentence explanation of the score"),
+  matchedSkills: z.array(z.string()),
+  missingSkills: z.array(z.string()),
+  cvSuggestions: z.array(z.string()).describe("Specific CV bullet rewrites"),
+});
+
+// Models to try, in order. GEMINI_MODEL in .env.local (optional) goes first.
+const MODELS = [
+  process.env.GEMINI_MODEL,
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.7-flash",
+  "gemini-3.8-flash",
+].filter((m): m is string => Boolean(m));
+
+export async function POST(request: Request) {
+  const { cv, jobDescription } = await request.json();
+
+  if (!cv || !jobDescription) {
+    return Response.json(
+      { error: "Both cv and jobDescription are required" },
+      { status: 400 },
+    );
+  }
+
+  const prompt = `You are a career coach helping a job seeker tailor their application.
+Compare their CV to the job description.
+
+Rules:
+- Score only skills, experience, education and qualifications that are relevant to doing the job.
+- Ignore eligibility, demographic and personal requirements: religion or church membership, nationality, age, gender, marital status, and similar. Never list these as missing skills and never score them.
+- Only use information that is in the CV. Do not invent experience and do not speculate about conflicts or circumstances.
+- Write the summary and suggestions addressed directly to the job seeker, using "you" and "your".
+- Each CV suggestion must be a concrete, specific edit the job seeker can make.
+
+CV:
+${cv}
+
+JOB DESCRIPTION:
+${jobDescription}`;
+
+  // Try each model in order; if one is busy or fails, move to the next
+  for (const modelId of MODELS) {
+    try {
+      const { output } = await generateText({
+        model: google(modelId),
+        abortSignal: AbortSignal.timeout(40_000),
+        maxRetries: 0,
+        output: Output.object({ schema: matchSchema }),
+        prompt,
+      });
+      return Response.json({ ...output, model: modelId });
+    } catch (error) {
+      // Log one short line per failure instead of the full error object
+      const status = (error as { statusCode?: number }).statusCode ?? "n/a";
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(`[match] ${modelId} failed (status ${status}): ${message.slice(0, 120)}`);
+    }
+  }
+
+  return Response.json(
+    { error: "All AI models are busy right now. Please try again shortly." },
+    { status: 503 },
+  );
+}
