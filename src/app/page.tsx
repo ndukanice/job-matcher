@@ -23,6 +23,29 @@ export default function Home() {
   const [uploading, setUploading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [jobUrl, setJobUrl] = useState("");
+  const [fetchingUrl, setFetchingUrl] = useState(false);
+
+  // Load a job posting from a link and put its text in the job box
+  async function loadJobUrl() {
+    if (!jobUrl.trim()) return;
+    setFetchingUrl(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/job-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: jobUrl.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not load the link");
+      setJobDescription(data.text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load the link");
+    } finally {
+      setFetchingUrl(false);
+    }
+  }
   const fileInput = useRef<HTMLInputElement>(null);
 
   async function copyLetter() {
@@ -144,6 +167,24 @@ export default function Home() {
           <label htmlFor="job" className="font-semibold">
             Job description
           </label>
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={jobUrl}
+              onChange={(e) => setJobUrl(e.target.value)}
+              aria-label="Job posting link"
+              placeholder="Or paste a link to the job posting..."
+              className={`${textareaStyle} min-w-0 flex-1`}
+            />
+            <button
+              type="button"
+              onClick={loadJobUrl}
+              disabled={fetchingUrl || !jobUrl.trim()}
+              className="rounded-full border border-indigo-200 bg-indigo-50 px-4 text-sm font-medium text-primary hover:bg-indigo-100 disabled:opacity-50"
+            >
+              {fetchingUrl ? "Loading..." : "Load"}
+            </button>
+          </div>
           <textarea
             id="job"
             value={jobDescription}

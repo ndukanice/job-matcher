@@ -7,6 +7,7 @@ Upload your CV, paste a job description, and get an AI analysis of how well you 
 ## Features
 
 - CV upload (PDF or Word) with text extraction, or paste your CV text
+- Job description by pasting text or loading a job posting link (pages that need JavaScript or a login can't be read; paste those instead)
 - Match score (0-100%) with a plain-language explanation
 - Matched and missing skills side by side
 - Concrete CV bullet suggestions
@@ -38,12 +39,11 @@ npm run build
 
 ## How it works
 
-1. `/api/extract` reads the uploaded PDF/Word file and returns its text.
+1. `/api/extract` reads the uploaded PDF/Word file and returns its text. `/api/job-url` fetches a job posting link (public addresses only, to prevent SSRF) and returns its text.
 2. `/api/match` sends the CV and job description to Gemini and asks for JSON matching a Zod schema (score, summary, skills, suggestions, cover letter).
 3. The page renders the validated result.
 
 ## Roadmap
 
 - Playwright end-to-end tests
-- Job description from a URL
 - Sign-in and history of past analyses
