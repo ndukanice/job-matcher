@@ -11,6 +11,9 @@ const matchSchema = z.object({
   cvSuggestions: z.array(z.string()).describe("Specific CV bullet rewrites"),
 });
 
+// Maximum run time on the hosting platform (Vercel), in seconds
+export const maxDuration = 60;
+
 // Models to try, in order. GEMINI_MODEL in .env.local (optional) goes first.
 const MODELS = [
   process.env.GEMINI_MODEL,
@@ -47,12 +50,18 @@ ${cv}
 JOB DESCRIPTION:
 ${jobDescription}`;
 
+  // Total time budget, kept under maxDuration so we reply cleanly
+  const deadline = Date.now() + 52_000;
+
   // Try each model in order; if one is busy or fails, move to the next
   for (const modelId of MODELS) {
+    const remaining = deadline - Date.now();
+    if (remaining < 5_000) break; // not enough time left for another try
+
     try {
       const { output } = await generateText({
         model: google(modelId),
-        abortSignal: AbortSignal.timeout(40_000),
+        abortSignal: AbortSignal.timeout(Math.min(40_000, remaining)),
         maxRetries: 0,
         output: Output.object({ schema: matchSchema }),
         prompt,
