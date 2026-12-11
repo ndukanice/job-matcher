@@ -23,6 +23,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Next.js generates global types (like LayoutProps), so create them first
+      - name: Generate Next.js types
+        run: npx next typegen
+
       - name: Type-check
         run: npx tsc --noEmit
 
