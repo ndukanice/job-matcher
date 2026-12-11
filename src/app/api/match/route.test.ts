@@ -18,6 +18,7 @@ const fakeResult = {
   matchedSkills: ["React"],
   missingSkills: ["Vitest"],
   cvSuggestions: ["Add tests"],
+  coverLetter: "Dear Hiring Manager, ...",
 };
 
 function send(payload: unknown) {
@@ -52,6 +53,7 @@ describe("POST /api/match", () => {
     expect(response.status).toBe(200);
     expect(body.score).toBe(72);
     expect(body.matchedSkills).toEqual(["React"]);
+    expect(body.coverLetter).toContain("Dear Hiring Manager");
     expect(body.model).toBe("gemini-3.5-flash-lite"); // first model in the list
   });
 

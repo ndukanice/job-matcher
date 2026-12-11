@@ -10,6 +10,7 @@ type MatchResult = {
   matchedSkills: string[];
   missingSkills: string[];
   cvSuggestions: string[];
+  coverLetter: string;
   model: string;
 };
 
@@ -21,7 +22,15 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  async function copyLetter() {
+    if (!result) return;
+    await navigator.clipboard.writeText(result.coverLetter);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   // Send the chosen PDF to /api/extract and put its text in the CV box
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
@@ -203,6 +212,22 @@ export default function Home() {
                 <li key={s}>{s}</li>
               ))}
             </ul>
+          </div>
+
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Cover letter draft</h2>
+              <button
+                type="button"
+                onClick={copyLetter}
+                className="rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1 text-sm font-medium text-primary hover:bg-indigo-100"
+              >
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            </div>
+            <p className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-700">
+              {result.coverLetter}
+            </p>
           </div>
 
           <p className="text-sm text-slate-400">Analysed by {result.model}</p>

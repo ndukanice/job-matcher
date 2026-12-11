@@ -9,6 +9,9 @@ const matchSchema = z.object({
   matchedSkills: z.array(z.string()),
   missingSkills: z.array(z.string()),
   cvSuggestions: z.array(z.string()).describe("Specific CV bullet rewrites"),
+  coverLetter: z
+    .string()
+    .describe("Short cover letter draft (150-250 words) for this job"),
 });
 
 // Maximum run time on the hosting platform (Vercel), in seconds
@@ -43,6 +46,7 @@ Rules:
 - Only use information that is in the CV. Do not invent experience and do not speculate about conflicts or circumstances.
 - Write the summary and suggestions addressed directly to the job seeker, using "you" and "your".
 - Each CV suggestion must be a concrete, specific edit the job seeker can make.
+- Also write a short cover letter (150-250 words) in the job seeker's voice, using only real experience from the CV. Use "[Your name]" as the sign-off and "Dear Hiring Manager," if no contact is named.
 
 CV:
 ${cv}

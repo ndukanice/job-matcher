@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Job Matcher
 
-## Getting Started
+Upload your CV, paste a job description, and get an AI analysis of how well you match: a percentage score, matched and missing skills, specific CV edits and a draft cover letter.
 
-First, run the development server:
+**Live demo:** https://job-matcher-iota-eight.vercel.app/
+
+## Features
+
+- CV upload (PDF or Word) with text extraction, or paste your CV text
+- Match score (0-100%) with a plain-language explanation
+- Matched and missing skills side by side
+- Concrete CV bullet suggestions
+- Cover letter draft with a copy button
+- Model fallback: if one Gemini model is busy, the next is tried automatically
+
+## Tech stack
+
+Next.js (App Router), TypeScript, Tailwind CSS, Vercel AI SDK with Google Gemini, Zod (structured output), Vitest, GitHub Actions CI, Vercel hosting.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` with a free Gemini API key from https://aistudio.google.com/apikey:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev     # http://localhost:3000
+npm test        # unit tests
+npm run lint
+npm run build
+```
 
-## Learn More
+## How it works
 
-To learn more about Next.js, take a look at the following resources:
+1. `/api/extract` reads the uploaded PDF/Word file and returns its text.
+2. `/api/match` sends the CV and job description to Gemini and asks for JSON matching a Zod schema (score, summary, skills, suggestions, cover letter).
+3. The page renders the validated result.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Roadmap
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Playwright end-to-end tests
+- Job description from a URL
+- Sign-in and history of past analyses
