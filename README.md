@@ -16,7 +16,7 @@ Upload your CV, paste a job description, and get an AI analysis of how well you 
 
 ## Tech stack
 
-Next.js (App Router), TypeScript, Tailwind CSS, Vercel AI SDK with Google Gemini, Zod (structured output), Vitest, GitHub Actions CI, Vercel hosting.
+Next.js (App Router), TypeScript, Tailwind CSS, Vercel AI SDK with Google Gemini, Zod (structured output), Vitest, Playwright, GitHub Actions CI, Vercel hosting.
 
 ## Run locally
 
@@ -33,6 +33,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
 ```bash
 npm run dev     # http://localhost:3000
 npm test        # unit tests
+npm run test:e2e  # Playwright end-to-end tests (AI calls are mocked)
 npm run lint
 npm run build
 ```
@@ -45,5 +46,4 @@ npm run build
 
 ## Roadmap
 
-- Playwright end-to-end tests
 - Sign-in and history of past analyses
