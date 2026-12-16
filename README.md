@@ -4,6 +4,10 @@ Upload your CV, paste a job description, and get an AI analysis of how well you 
 
 **Live demo:** https://job-matcher-iota-eight.vercel.app/
 
+![AI Job Matcher showing a 78% match with skills, CV suggestions and a cover letter](docs/screenshot.png)
+
+*Screenshot uses sample data.*
+
 ## Features
 
 - CV upload (PDF or Word) with text extraction, or paste your CV text
@@ -47,3 +51,12 @@ npm run build
 ## Roadmap
 
 - Sign-in and history of past analyses
+
+## What I learned
+
+- **Structured LLM output:** asking Gemini for JSON that matches a Zod schema, so the UI can trust the shape of the response instead of parsing free text.
+- **Reliability around a flaky dependency:** trying several models in order with a time budget, so a busy model doesn't break the app.
+- **Prompt design:** keeping the model to facts in the CV and ignoring personal or eligibility requirements when scoring.
+- **Security:** fetching user-supplied URLs safely (SSRF protection with address checks and redirect validation).
+- **Testing at two levels:** Vitest unit tests for the API routes and helpers, and Playwright end-to-end tests with the AI mocked so they are free and repeatable.
+- **Shipping:** GitHub Actions CI (lint, type-check, tests, build, e2e) and deployment on Vercel.
