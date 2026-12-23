@@ -1,6 +1,7 @@
 import { generateText, Output } from "ai";
 import { google } from "@ai-sdk/google";
 import { z } from "zod";
+import { saveAnalysis } from "../../../lib/history";
 
 // The exact JSON shape we want back from the model
 const matchSchema = z.object({
@@ -70,7 +71,9 @@ ${jobDescription}`;
         output: Output.object({ schema: matchSchema }),
         prompt,
       });
-      return Response.json({ ...output, model: modelId });
+      const result = { ...output, model: modelId };
+      const saveStatus = await saveAnalysis(jobDescription, result);
+      return Response.json({ ...result, saveStatus });
     } catch (error) {
       // Log one short line per failure instead of the full error object
       const status = (error as { statusCode?: number }).statusCode ?? "n/a";

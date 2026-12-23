@@ -17,10 +17,11 @@ Upload your CV, paste a job description, and get an AI analysis of how well you 
 - Concrete CV bullet suggestions
 - Cover letter draft with a copy button
 - Model fallback: if one Gemini model is busy, the next is tried automatically
+- Email and password sign-in; signed-in analyses are saved to a private history with an application status
 
 ## Tech stack
 
-Next.js (App Router), TypeScript, Tailwind CSS, Vercel AI SDK with Google Gemini, Zod (structured output), Vitest, Playwright, GitHub Actions CI, Vercel hosting.
+Next.js (App Router), TypeScript, Tailwind CSS, Vercel AI SDK with Google Gemini, Zod (structured output), Supabase (auth and Postgres), Vitest, Playwright, GitHub Actions CI, Vercel hosting.
 
 ## Run locally
 
@@ -33,6 +34,18 @@ Create `.env.local` with a free Gemini API key from https://aistudio.google.com/
 ```
 GOOGLE_GENERATIVE_AI_API_KEY=your-key-here
 ```
+
+### Sign-in and history (Supabase)
+
+These are optional: without the settings below the app runs, with sign-in switched off.
+
+1. Create a free project at https://supabase.com.
+2. In the SQL Editor, run `supabase/migrations/0001_analyses.sql`.
+3. Add the project URL and publishable key (Project Settings > API keys) to `.env.local`, using the names in `.env.example`.
+4. Under Authentication > URL Configuration, set the Site URL to your live address and add `http://localhost:3000/auth/confirm` and `https://your-site/auth/confirm` to the Redirect URLs.
+5. On Vercel, add the same two Supabase variables and redeploy.
+
+New accounts must confirm their email. Open the link in the same browser you signed up in. Supabase's built-in email sender is heavily rate limited, so set up custom SMTP before inviting real users.
 
 ```bash
 npm run dev     # http://localhost:3000
@@ -47,10 +60,12 @@ npm run build
 1. `/api/extract` reads the uploaded PDF/Word file and returns its text. `/api/job-url` fetches a job posting link (public addresses only, to prevent SSRF) and returns its text.
 2. `/api/match` sends the CV and job description to Gemini and asks for JSON matching a Zod schema (score, summary, skills, suggestions, cover letter).
 3. The page renders the validated result.
+4. If you are signed in, the result and job description are saved. Row Level Security means each user can only read and change their own rows. Your CV text is not stored.
 
 ## Roadmap
 
-- Sign-in and history of past analyses
+- Rate limiting for the analysis endpoint
+- Password reset
 
 ## What I learned
 
