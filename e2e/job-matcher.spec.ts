@@ -54,6 +54,19 @@ test("shows an error when the AI is busy", async ({ page }) => {
   await expect(page.getByText("All AI models are busy right now.")).toBeVisible();
 });
 
+test("asks the user to wait when they are rate limited", async ({ page }) => {
+  // The firewall answers instead of the app, so the body is not JSON
+  await page.route("**/api/match", (route) =>
+    route.fulfill({ status: 429, contentType: "text/plain", body: "Too Many Requests" }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Your CV").fill("CV");
+  await page.getByLabel("Job description").fill("Job");
+  await page.getByRole("button", { name: "Analyse match" }).click();
+
+  await expect(page.getByText("Please wait 10 minutes")).toBeVisible();
+});
+
 test("fills the CV box from an uploaded file", async ({ page }) => {
   await page.route("**/api/extract", (route) =>
     route.fulfill({ json: { text: "Text extracted from my PDF" } }),

@@ -55,6 +55,17 @@ npm run lint
 npm run build
 ```
 
+### Rate limiting (Vercel)
+
+The analysis endpoint is public, so a Vercel Firewall rule limits how often each visitor can use it. It is set in the dashboard, not in this repo, and does not apply locally.
+
+In the Vercel project, open Firewall > Configure > New Rule:
+
+- If: Request Path equals `/api/match`
+- Then: Rate Limit, Fixed Window, 5 requests per 10 minutes, keyed by IP, action Too Many Requests (429)
+
+Save the rule, then review and publish the changes.
+
 ## How it works
 
 1. `/api/extract` reads the uploaded PDF/Word file and returns its text. `/api/job-url` fetches a job posting link (public addresses only, to prevent SSRF) and returns its text.
@@ -64,7 +75,6 @@ npm run build
 
 ## Roadmap
 
-- Rate limiting for the analysis endpoint
 - Password reset
 
 ## What I learned
