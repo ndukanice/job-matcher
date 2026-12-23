@@ -27,6 +27,12 @@ function fakeSession(error: { message: string } | null = null) {
 }
 
 describe("jobTitle", () => {
+  it("prefers the title the AI found", () => {
+    expect(jobTitle("Jobs Companies Blog\nWe need...", " Frontend Developer ")).toBe("Frontend Developer");
+  });
+  it("uses the first line when the AI found no title", () => {
+    expect(jobTitle("Frontend Developer\nWe need...", " ")).toBe("Frontend Developer");
+  });
   it("uses the first line", () => {
     expect(jobTitle("\n  Frontend Developer \nWe need...")).toBe("Frontend Developer");
   });
@@ -44,6 +50,12 @@ describe("saveAnalysis", () => {
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({ user_id: "user-1", job_title: "Frontend Developer", score: 72 }),
     );
+  });
+
+  it("saves under the title the AI found", async () => {
+    const insert = fakeSession();
+    await saveAnalysis("Jobs Companies Blog", { ...result, jobTitle: "Nurse at Acme" });
+    expect(insert).toHaveBeenCalledWith(expect.objectContaining({ job_title: "Nurse at Acme" }));
   });
 
   it("saves nothing when signed out", async () => {

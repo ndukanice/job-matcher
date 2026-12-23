@@ -5,6 +5,9 @@ import { saveAnalysis } from "../../../lib/history";
 
 // The exact JSON shape we want back from the model
 const matchSchema = z.object({
+  jobTitle: z
+    .string()
+    .describe("Title of the advertised job, plus the company if named, e.g. \"Frontend Developer at Acme\". Ignore website menus and page headings. Empty string if no job title is given"),
   score: z.number().min(0).max(100).describe("Overall match score, 0-100"),
   summary: z.string().describe("2-3 sentence explanation of the score"),
   matchedSkills: z.array(z.string()),

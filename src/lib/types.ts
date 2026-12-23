@@ -1,5 +1,6 @@
 // Same shape as the schema in src/app/api/match/route.ts
 export type MatchResult = {
+  jobTitle?: string; // missing from analyses saved before this was added
   score: number;
   summary: string;
   matchedSkills: string[];

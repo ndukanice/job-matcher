@@ -1,9 +1,10 @@
 import { getSession } from "./supabase/server";
 import type { MatchResult, SaveStatus } from "./types";
 
-// Use the first line of the job description as its name in the history list
-export function jobTitle(jobDescription: string) {
-  const line = jobDescription.trim().split("\n")[0]?.trim() || "Untitled job";
+// The name shown in the history list: the title the AI found, or else the first
+// line of the job description (which can be menu text on pages loaded by link)
+export function jobTitle(jobDescription: string, found = "") {
+  const line = found.trim() || jobDescription.trim().split("\n")[0]?.trim() || "Untitled job";
   return line.length > 80 ? `${line.slice(0, 79)}…` : line;
 }
 
@@ -22,7 +23,7 @@ export async function saveAnalysis(
       .from("analyses")
       .insert({
         user_id: user.id,
-        job_title: jobTitle(jobDescription),
+        job_title: jobTitle(jobDescription, result.jobTitle),
         job_description: jobDescription,
         score: result.score,
         result,
