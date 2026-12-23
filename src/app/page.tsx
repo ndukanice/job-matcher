@@ -78,6 +78,10 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cv, jobDescription }),
       });
+      // Sent by the Vercel firewall rule (see README), so the body is not our JSON
+      if (response.status === 429) {
+        throw new Error("You have run several analyses in a short time. Please wait 10 minutes and try again.");
+      }
       const data = await response.json();
 
       if (!response.ok) {
