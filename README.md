@@ -66,6 +66,10 @@ In the Vercel project, open Firewall > Configure > New Rule:
 
 Save the rule, then review and publish the changes.
 
+### Keeping the database awake
+
+A daily Vercel cron job (`vercel.json`) calls `/api/keep-alive`, which makes one small database request, because Supabase pauses free projects after about a week without use.
+
 ## How it works
 
 1. `/api/extract` reads the uploaded PDF/Word file and returns its text. `/api/job-url` fetches a job posting link (public addresses only, to prevent SSRF) and returns its text.
